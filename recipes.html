@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KeepKul - Recipes</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-deep: #1F3A5F;
+            --primary-blue: #2F5D8A;
+            --accent-blue: #4A86C5;
+            --soft-blue: #6F97C7;
+            --light-blue: #AFC8E8;
+            --sky-tint: #DDE8F5;
+            --white: #ffffff;
+            --bg-body: #F4F7FB;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --success: #27AE60;
+            --chef-gold: #D4AF37;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--primary-deep); padding-bottom: 90px; }
+
+        /* Header */
+        header {
+            background: var(--white);
+            padding: 15px 20px;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .page-title { font-size: 1.4rem; font-weight: 800; color: var(--primary-deep); }
+        .page-subtitle { font-size: 0.85rem; color: var(--soft-blue); margin-top: 3px; }
+
+        /* Search */
+        .search-container { padding: 15px 20px; background: var(--white); border-bottom: 1px solid var(--sky-tint); }
+        .search-box {
+            display: flex; align-items: center; background: var(--bg-body);
+            border-radius: 12px; padding: 12px 15px; gap: 10px;
+        }
+        .search-box input { flex: 1; border: none; background: none; font-size: 0.95rem; outline: none; }
+        .search-box i { color: var(--soft-blue); }
+
+        /* Daily Inspiration - Stacked Cards */
+        .daily-inspiration {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-deep), var(--accent-blue));
+            margin: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .daily-title {
+            color: white; font-size: 1.1rem; font-weight: 700;
+            margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+        }
+        .daily-title i { color: var(--chef-gold); }
+        
+        .stack-container {
+            position: relative;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stack-card {
+            position: absolute;
+            width: 100%;
+            max-width: 320px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .stack-card:nth-child(1) { transform: scale(1) rotate(0deg); z-index: 3; opacity: 1; }
+        .stack-card:nth-child(2) { transform: scale(0.95) rotate(3deg) translateY(10px); z-index: 2; opacity: 0.85; }
+        .stack-card:nth-child(3) { transform: scale(0.9) rotate(-3deg) translateY(20px); z-index: 1; opacity: 0.7; }
+        
+        .stack-card img { width: 100%; height: 160px; object-fit: cover; }
+        .stack-card-content { padding: 12px 15px; }
+        .stack-card-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+        .stack-card-meta { font-size: 0.75rem; color: var(--soft-blue); display: flex; align-items: center; gap: 10px; }
+        
+        .stack-nav {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: white; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            color: var(--primary-deep); z-index: 10;
+        }
+
+        /* Section Styles */
+        .section-title {
+            padding: 25px 20px 10px;
+            font-size: 1.1rem; font-weight: 700;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-title i { color: var(--accent-blue); }
+        .section-divider { height: 1px; background: var(--sky-tint); margin: 10px 20px; }
+
+        /* Recipe Grid */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 0 20px 20px;
+        }
+        
+        .recipe-card {
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(31, 58, 95, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+            display: flex; flex-direction: column;
+        }
+        .recipe-card:active { transform: scale(0.98); }
+        .recipe-card.chef-recipe { border: 2px solid var(--chef-gold); }
+        
+        .chef-badge {
+            position: absolute; top: 10px; left: 10px;
+            background: linear-gradient(135deg, var(--chef-gold), #B89628);
+            color: white; padding: 4px 12px; border-radius: 20px;
+            font-size: 0.65rem; font-weight: 700; z-index: 2;
+        }
+        
+        .favorite-btn {
+            position: absolute; top: 10px; right: 10px;
+            width: 32px; height: 32px; background: white;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; border: none; cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 2;
+        }
+        .favorite-btn.active { color: var(--danger); }
+        .favorite-btn i { font-size: 0.9rem; }
+
+        .recipe-image { width: 100%; height: 140px; object-fit: cover; }
+        
+        .recipe-content { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+        
+        .recipe-name {
+            font-weight: 700; font-size: 0.9rem; color: var(--primary-deep);
+            margin-bottom: 4px; line-height: 1.3;
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .recipe-chef { font-size: 0.7rem; color: var(--chef-gold); font-weight: 600; margin-bottom: 6px; }
+        .recipe-desc {
+            font-size: 0.75rem; color: var(--soft-blue);
+            margin-bottom: 10px; line-height: 1.3;
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden; flex: 1;
+        }
+        
+        .recipe-meta {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.75rem; color: var(--soft-blue);
+            padding-top: 8px; border-top: 1px solid var(--sky-tint);
+        }
+        .recipe-time { display: flex; align-items: center; gap: 4px; }
+        
+        /* Improved View Button */
+        .btn-view-recipe {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .btn-view-recipe:hover { background: var(--primary-deep); }
+
+        /* Recipe Detail Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(31, 58, 95, 0.7); backdrop-filter: blur(3px);
+            z-index: 3000; display: none; align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        
+        .modal-content {
+            background: white; width: 100%; max-height: 95vh;
+            border-radius: 25px 25px 0 0; padding: 25px 20px;
+            overflow-y: auto; animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: start;
+            margin-bottom: 15px; padding-bottom: 15px;
+            border-bottom: 1px solid var(--sky-tint);
+            position: sticky; top: 0; background: white; z-index: 10;
+        }
+        .modal-close { background: none; border: none; font-size: 1.5rem; color: var(--soft-blue); cursor: pointer; }
+        
+        .recipe-detail-image { width: 100%; height: 200px; object-fit: cover; border-radius: 16px; margin-bottom: 15px; }
+        .recipe-detail-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 5px; }
+        .recipe-detail-chef { font-size: 0.85rem; color: var(--chef-gold); font-weight: 600; margin-bottom: 8px; }
+        .recipe-detail-meta { display: flex; gap: 15px; font-size: 0.85rem; color: var(--soft-blue); margin-bottom: 15px; }
+        .recipe-detail-desc { font-size: 0.9rem; color: var(--primary-deep); line-height: 1.5; margin-bottom: 20px; }
+        
+        .section-block { margin-bottom: 25px; }
+        .section-block-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        
+        .ingredient-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 15px; background: var(--bg-body);
+            border-radius: 10px; margin-bottom: 8px;
+        }
+        .ingredient-name { font-size: 0.9rem; font-weight: 500; }
+        .ingredient-status { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+        .status-available { background: var(--success-light); color: var(--success); }
+        .status-missing { background: var(--warning-light); color: var(--warning); }
+        
+        .btn-buy-missing { display: inline-block; margin-top: 5px; font-size: 0.75rem; color: var(--primary-blue); text-decoration: none; font-weight: 600; }
+        
+        .steps-list { counter-reset: step; }
+        .step-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--sky-tint); }
+        .step-item:last-child { border-bottom: none; }
+        .step-number {
+            flex-shrink: 0; width: 28px; height: 28px;
+            background: var(--primary-blue); color: white;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 0.85rem; font-weight: 700;
+        }
+        .step-content { flex: 1; }
+        .step-text { font-size: 0.9rem; line-height: 1.5; margin-bottom: 8px; }
+        
+        /* Enhanced Let's Cook Button */
+        .btn-lets-cook {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-deep), var(--accent-blue));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(31, 58, 95, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: sticky;
+            bottom: 0;
+            background: white; /* Fallback */
+            background: linear-gradient(135deg, var(--primary-deep), var(--accent-blue));
+        }
+        .btn-lets-cook:active { transform: scale(0.98); }
+        .btn-lets-cook i { font-size: 1.2rem; }
+        
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: 70px; background: white; display: flex;
+            justify-content: space-around; align-items: center;
+            border-top: 1px solid #eee; z-index: 1000;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #ccc; font-size: 0.7rem; gap: 4px; cursor: pointer; }
+        .nav-item i { font-size: 1.2rem; }
+        .nav-item.active { color: var(--primary-deep); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="page-title">Recipes</div>
+        <div class="page-subtitle">Discover your next favorite meal</div>
+    </header>
+
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search recipes..." id="searchInput">
+        </div>
+    </div>
+
+    <!-- Daily Inspiration -->
+    <div class="daily-inspiration">
+        <div class="daily-title"><i class="fas fa-sparkles"></i> Daily Inspiration</div>
+        <div class="stack-container" id="stackContainer">
+            <button class="stack-nav" onclick="nextStackCard()"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <!-- Recipe Sections -->
+    <div id="recipe-sections"></div>
+
+    <!-- Chef's Recipes -->
+    <div class="section-title">
+        <i class="fas fa-user-tie" style="color: var(--chef-gold);"></i>
+        Chef's Recipes
+    </div>
+    <div class="recipe-grid" id="chef-recipes-grid"></div>
+
+    <!-- Recipe Detail Modal -->
+    <div class="modal-overlay" id="recipeDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <div class="recipe-detail-title" id="detail-title">Recipe Name</div>
+                    <div class="recipe-detail-chef" id="detail-chef" style="display:none"></div>
+                    <div class="recipe-detail-meta">
+                        <span><i class="far fa-clock"></i> <span id="detail-time">20 min</span></span>
+                        <span><i class="fas fa-signal"></i> <span id="detail-difficulty">Easy</span></span>
+                    </div>
+                </div>
+                <button class="modal-close" onclick="closeModal('recipeDetailModal')">&times;</button>
+            </div>
+            
+            <img src="" class="recipe-detail-image" id="detail-image" alt="Recipe">
+            <p class="recipe-detail-desc" id="detail-desc">Description goes here...</p>
+            
+            <div class="section-block">
+                <div class="section-block-title"><i class="fas fa-list"></i> Ingredients</div>
+                <div id="ingredients-list"></div>
+            </div>
+            
+            <div class="section-block">
+                <div class="section-block-title"><i class="fas fa-clipboard-list"></i> Instructions</div>
+                <div class="steps-list" id="steps-list"></div>
+            </div>
+            
+            <!-- Enhanced Let's Cook Button -->
+            <button class="btn-lets-cook" onclick="goToCookPage()">
+                <i class="fas fa-fire"></i> Let's Cook
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+<nav class="nav-bar">
+    <a href="index.html" class="nav-item">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+    </a>
+    <a href="recipes.html" class="nav-item">
+        <i class="fas fa-book-open"></i>
+        <span>Recipes</span>
+    </a>
+    <a href="cook.html" class="nav-item">
+        <i class="fas fa-utensils"></i>
+        <span>Cook</span>
+    </a>
+    <a href="insights.html" class="nav-item">
+        <i class="fas fa-chart-line"></i>
+        <span>Insights</span>
+    </a>
+    <a href="profile.html" class="nav-item active">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+    </a>
+</nav>
+
+    <script>
+        // === SHARED INVENTORY ===
+        function getInventory() {
+            const saved = localStorage.getItem('keepkul_inventory');
+            return saved ? JSON.parse(saved) : [
+                { id: 1, name: "Chicken Breast", category: "Meat", amount: 2, unit: "portions", date: getFutureDate(1) },
+                { id: 2, name: "Milk", category: "Dairy", amount: 1, unit: "l", date: getFutureDate(0) },
+                { id: 3, name: "Eggs", category: "Dairy", amount: 6, unit: "pcs", date: getFutureDate(5) },
+                { id: 4, name: "Rice", category: "Pantry", amount: 500, unit: "g", date: getFutureDate(30) },
+                { id: 5, name: "Garlic", category: "Vegetable", amount: 1, unit: "bulb", date: getFutureDate(14) },
+                { id: 6, name: "Olive Oil", category: "Pantry", amount: 500, unit: "ml", date: getFutureDate(180) },
+                { id: 7, name: "Flour", category: "Baking", amount: 1000, unit: "g", date: getFutureDate(60) },
+                { id: 8, name: "Sugar", category: "Baking", amount: 500, unit: "g", date: getFutureDate(90) },
+                { id: 9, name: "Butter", category: "Dairy", amount: 200, unit: "g", date: getFutureDate(7) },
+                { id: 10, name: "Tomato", category: "Vegetable", amount: 4, unit: "pcs", date: getFutureDate(3) },
+                { id: 11, name: "Cheese", category: "Dairy", amount: 150, unit: "g", date: getFutureDate(10) },
+                { id: 12, name: "Pasta", category: "Pantry", amount: 400, unit: "g", date: getFutureDate(180) },
+                { id: 13, name: "Bell Pepper", category: "Vegetable", amount: 2, unit: "pcs", date: getFutureDate(4) },
+                { id: 14, name: "Onion", category: "Vegetable", amount: 3, unit: "pcs", date: getFutureDate(10) },
+                { id: 15, name: "Soy Sauce", category: "Pantry", amount: 250, unit: "ml", date: getFutureDate(180) },
+                { id: 16, name: "Cocoa Powder", category: "Baking", amount: 200, unit: "g", date: getFutureDate(120) },
+                { id: 17, name: "Banana", category: "Fruit", amount: 4, unit: "pcs", date: getFutureDate(2) },
+                { id: 18, name: "Cucumber", category: "Vegetable", amount: 2, unit: "pcs", date: getFutureDate(5) },
+                { id: 19, name: "Spaghetti", category: "Pantry", amount: 500, unit: "g", date: getFutureDate(180) },
+                { id: 20, name: "Tortillas", category: "Bakery", amount: 8, unit: "pcs", date: getFutureDate(7) },
+                { id: 21, name: "Chocolate Chips", category: "Baking", amount: 150, unit: "g", date: getFutureDate(90) },
+                { id: 22, name: "Brown Sugar", category: "Baking", amount: 200, unit: "g", date: getFutureDate(90) },
+                { id: 23, name: "Baking Soda", category: "Baking", amount: 100, unit: "g", date: getFutureDate(180) },
+                { id: 24, name: "Feta Cheese", category: "Dairy", amount: 100, unit: "g", date: getFutureDate(10) },
+                { id: 25, name: "Oregano", category: "Pantry", amount: 50, unit: "g", date: getFutureDate(180) }
+            ];
+        }
+        function saveInventory(inv) { localStorage.setItem('keepkul_inventory', JSON.stringify(inv)); }
+        function getFutureDate(days) { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
+
+        // === FAVORITES ===
+        let favorites = JSON.parse(localStorage.getItem('keepkul_favorites')) || [];
+        function toggleFavorite(event, btn, recipeName) {
+            event.stopPropagation();
+            btn.classList.toggle('active');
+            const icon = btn.querySelector('i');
+            if(btn.classList.contains('active')) {
+                icon.classList.replace('far', 'fas');
+                if(!favorites.includes(recipeName)) favorites.push(recipeName);
+            } else {
+                icon.classList.replace('fas', 'far');
+                favorites = favorites.filter(f => f !== recipeName);
+            }
+            localStorage.setItem('keepkul_favorites', JSON.stringify(favorites));
+        }
+
+        // === HELPER: Check if ingredient is in inventory ===
+        function isIngredientAvailable(ingredientName, category) {
+            const inventory = getInventory();
+            const searchKey = ingredientName.toLowerCase().split(' ')[0];
+            return inventory.some(item => 
+                item.category === category && 
+                item.name.toLowerCase().includes(searchKey)
+            );
+        }
+
+        // === RECIPE DATABASE ===
+        const recipes = {
+            'egg-fried-rice': {
+                name: 'Egg Fried Rice', category: 'main', time: '15 min', difficulty: 'Easy',
+                image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80',
+                desc: 'A quick, savory dish using pantry staples. Perfect for using leftover rice!',
+                ingredients: [
+                    { name: 'Rice', required: 200, unit: 'g', category: 'Pantry' },
+                    { name: 'Eggs', required: 2, unit: 'pcs', category: 'Dairy' },
+                    { name: 'Garlic', required: 2, unit: 'cloves', category: 'Vegetable' },
+                    { name: 'Soy Sauce', required: 2, unit: 'tbsp', category: 'Pantry' },
+                    { name: 'Vegetable Oil', required: 2, unit: 'tbsp', category: 'Pantry' }
+                ],
+                steps: [
+                    { text: 'Heat oil in a large pan or wok over high heat.', media: 'pan' },
+                    { text: 'Add minced garlic and stir for 30 seconds until fragrant.', media: 'garlic' },
+                    { text: 'Crack eggs into the pan and scramble until just set.', media: 'eggs' },
+                    { text: 'Add rice, breaking up any clumps. Stir-fry for 3-4 minutes.', media: 'rice' },
+                    { text: 'Pour in soy sauce, toss everything together, and serve hot!', media: 'serve' }
+                ]
+            },
+            'chicken-stirfry': {
+                name: 'Quick Chicken Stir Fry', category: 'main', time: '12 min', difficulty: 'Easy',
+                image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80',
+                desc: 'Colorful veggies and tender chicken in a savory sauce.',
+                ingredients: [
+                    { name: 'Chicken Breast', required: 1, unit: 'portions', category: 'Meat' },
+                    { name: 'Bell Pepper', required: 1, unit: 'pcs', category: 'Vegetable' },
+                    { name: 'Garlic', required: 2, unit: 'cloves', category: 'Vegetable' },
+                    { name: 'Soy Sauce', required: 2, unit: 'tbsp', category: 'Pantry' },
+                    { name: 'Vegetable Oil', required: 1, unit: 'tbsp', category: 'Pantry' }
+                ],
+                steps: [
+                    { text: 'Cut chicken into bite-sized pieces. Season with salt and pepper.', media: 'chicken' },
+                    { text: 'Heat oil in a wok over high heat. Add chicken and cook until golden.', media: 'cook' },
+                    { text: 'Add sliced bell pepper and garlic. Stir-fry for 2-3 minutes.', media: 'veggies' },
+                    { text: 'Pour in soy sauce, toss to coat, and serve over rice.', media: 'serve' }
+                ]
+            },
+            'pasta-aglio': {
+                name: 'Pasta Aglio e Olio', category: 'main', time: '20 min', difficulty: 'Easy',
+                image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80',
+                desc: 'Simple Italian classic with garlic, olive oil, and a hint of chili.',
+                ingredients: [
+                    { name: 'Spaghetti', required: 200, unit: 'g', category: 'Pantry' },
+                    { name: 'Garlic', required: 4, unit: 'cloves', category: 'Vegetable' },
+                    { name: 'Olive Oil', required: 60, unit: 'ml', category: 'Pantry' },
+                    { name: 'Chili Flakes', required: 1, unit: 'tsp', category: 'Pantry' },
+                    { name: 'Parsley', required: 2, unit: 'tbsp', category: 'Vegetable' }
+                ],
+                steps: [
+                    { text: 'Cook pasta in salted boiling water until al dente. Reserve 1 cup pasta water.', media: 'pasta' },
+                    { text: 'While pasta cooks, heat olive oil in a large pan over medium-low heat.', media: 'oil' },
+                    { text: 'Add sliced garlic and chili flakes. Cook gently until garlic is golden.', media: 'garlic' },
+                    { text: 'Add drained pasta to the pan with a splash of pasta water. Toss well.', media: 'toss' },
+                    { text: 'Finish with fresh parsley and serve immediately.', media: 'serve' }
+                ]
+            },
+            'greek-salad': {
+                name: 'Greek Salad', category: 'main', time: '10 min', difficulty: 'Easy',
+                image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=80',
+                desc: 'Fresh, crisp, and loaded with Mediterranean flavors.',
+                ingredients: [
+                    { name: 'Cucumber', required: 1, unit: 'pcs', category: 'Vegetable' },
+                    { name: 'Tomato', required: 2, unit: 'pcs', category: 'Vegetable' },
+                    { name: 'Feta Cheese', required: 100, unit: 'g', category: 'Dairy' },
+                    { name: 'Olive Oil', required: 2, unit: 'tbsp', category: 'Pantry' },
+                    { name: 'Oregano', required: 1, unit: 'tsp', category: 'Pantry' }
+                ],
+                steps: [
+                    { text: 'Chop cucumber and tomatoes into bite-sized pieces.', media: 'chop' },
+                    { text: 'Place vegetables in a large bowl. Add crumbled feta cheese.', media: 'feta' },
+                    { text: 'Drizzle with olive oil and sprinkle with oregano.', media: 'dress' },
+                    { text: 'Toss gently and serve immediately.', media: 'serve' }
+                ]
+            },
+            'chocolate-mug-cake': {
+                name: 'Chocolate Mug Cake', category: 'dessert', time: '5 min', difficulty: 'Easy',
+                image: 'https://cocoaclassics.com/wp-content/uploads/2021/03/b3QheA1Q-scaled-e1625676143715.jpeg',
+                desc: 'A warm, gooey chocolate cake ready in minutes. Perfect midnight treat!',
+                ingredients: [
+                    { name: 'Flour', required: 4, unit: 'tbsp', category: 'Baking' },
+                    { name: 'Sugar', required: 3, unit: 'tbsp', category: 'Baking' },
+                    { name: 'Cocoa Powder', required: 2, unit: 'tbsp', category: 'Baking' },
+                    { name: 'Milk', required: 3, unit: 'tbsp', category: 'Dairy' },
+                    { name: 'Butter', required: 2, unit: 'tbsp', category: 'Dairy' }
+                ],
+                steps: [
+                    { text: 'Mix dry ingredients in a microwave-safe mug.', media: 'mix' },
+                    { text: 'Add milk and melted butter. Stir until smooth.', media: 'stir' },
+                    { text: 'Microwave on high for 90 seconds.', media: 'microwave' },
+                    { text: 'Let cool for 1 minute, then enjoy warm!', media: 'serve' }
+                ]
+            },
+            'banana-pancakes': {
+                name: 'Fluffy Banana Pancakes', category: 'dessert', time: '15 min', difficulty: 'Easy',
+                image: 'https://img.taste.com.au/998LWSok/w720-h480-cfill-q80/taste/2019/07/3-ingredient-banana-pancakes-image1-198134-1.jpg',
+                desc: 'Light, fluffy pancakes with natural banana sweetness.',
+                ingredients: [
+                    { name: 'Flour', required: 100, unit: 'g', category: 'Baking' },
+                    { name: 'Banana', required: 1, unit: 'pcs', category: 'Fruit' },
+                    { name: 'Eggs', required: 1, unit: 'pcs', category: 'Dairy' },
+                    { name: 'Milk', required: 100, unit: 'ml', category: 'Dairy' },
+                    { name: 'Sugar', required: 1, unit: 'tbsp', category: 'Baking' }
+                ],
+                steps: [
+                    { text: 'Mash banana in a bowl until smooth.', media: 'banana' },
+                    { text: 'Add egg, milk, and sugar. Mix well.', media: 'mix' },
+                    { text: 'Fold in flour until just combined.', media: 'fold' },
+                    { text: 'Cook on a greased pan over medium heat until bubbles form, then flip.', media: 'cook' }
+                ]
+            },
+            'simple-cookies': {
+                name: 'Classic Chocolate Chip Cookies', category: 'baking', time: '25 min', difficulty: 'Medium',
+                image: 'https://familycookierecipes.com/wp-content/uploads/2022/12/Best-Chocolate-Chip-Cookies-19.jpg',
+                desc: 'Crispy edges, chewy centers, loaded with chocolate chips.',
+                ingredients: [
+                    { name: 'Flour', required: 200, unit: 'g', category: 'Baking' },
+                    { name: 'Butter', required: 100, unit: 'g', category: 'Dairy' },
+                    { name: 'Sugar', required: 80, unit: 'g', category: 'Baking' },
+                    { name: 'Brown Sugar', required: 50, unit: 'g', category: 'Baking' },
+                    { name: 'Eggs', required: 1, unit: 'pcs', category: 'Dairy' },
+                    { name: 'Chocolate Chips', required: 100, unit: 'g', category: 'Baking' }
+                ],
+                steps: [
+                    { text: 'Cream butter and sugars until fluffy.', media: 'mix' },
+                    { text: 'Beat in egg until combined.', media: 'egg' },
+                    { text: 'Fold in flour, then chocolate chips.', media: 'fold' },
+                    { text: 'Drop spoonfuls onto baking sheet. Bake at 180°C for 10-12 minutes.', media: 'bake' }
+                ]
+            },
+            'banana-bread': {
+                name: 'Moist Banana Bread', category: 'baking', time: '60 min', difficulty: 'Easy',
+                image: 'https://ichef.bbci.co.uk/food/ic/food_16x9_1600/recipes/bananabread_85720_16x9.jpg',
+                desc: 'Perfect way to use overripe bananas. Tender and naturally sweet.',
+                ingredients: [
+                    { name: 'Flour', required: 200, unit: 'g', category: 'Baking' },
+                    { name: 'Banana', required: 3, unit: 'pcs', category: 'Fruit' },
+                    { name: 'Sugar', required: 100, unit: 'g', category: 'Baking' },
+                    { name: 'Butter', required: 60, unit: 'g', category: 'Dairy' },
+                    { name: 'Eggs', required: 2, unit: 'pcs', category: 'Dairy' },
+                    { name: 'Baking Soda', required: 1, unit: 'tsp', category: 'Baking' }
+                ],
+                steps: [
+                    { text: 'Mash bananas in a large bowl.', media: 'banana' },
+                    { text: 'Mix in melted butter, sugar, and eggs.', media: 'mix' },
+                    { text: 'Fold in flour and baking soda until just combined.', media: 'fold' },
+                    { text: 'Pour into greased loaf pan. Bake at 175°C for 50-60 minutes.', media: 'bake' }
+                ]
+            },
+            'build-bowl': {
+                name: 'Build-Your-Own Grain Bowl', category: 'custom', time: '15 min', difficulty: 'Easy',
+                image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
+                desc: 'Mix and match your favorite proteins, grains, and veggies.',
+                ingredients: [
+                    { name: 'Rice or Quinoa', required: 100, unit: 'g', category: 'Pantry' },
+                    { name: 'Protein (Chicken/Tofu)', required: 1, unit: 'portions', category: 'Meat' },
+                    { name: 'Vegetables', required: 1, unit: 'cup', category: 'Vegetable' },
+                    { name: 'Sauce of Choice', required: 2, unit: 'tbsp', category: 'Pantry' }
+                ],
+                steps: [
+                    { text: 'Cook your chosen grain according to package.', media: 'grain' },
+                    { text: 'Prepare protein: grill, pan-fry, or bake.', media: 'protein' },
+                    { text: 'Chop fresh vegetables.', media: 'veggies' },
+                    { text: 'Assemble bowl: grain base, protein, veggies, drizzle with sauce.', media: 'assemble' }
+                ]
+            },
+            'wrap-it-up': {
+                name: 'Quick Wrap Station', category: 'custom', time: '10 min', difficulty: 'Easy',
+                image: 'https://ichef.bbci.co.uk/food/ic/food_16x9_1600/recipes/spanish-inspired_21079_16x9.jpg',
+                desc: 'Endless combinations with tortillas, fillings, and sauces.',
+                ingredients: [
+                    { name: 'Tortillas', required: 2, unit: 'pcs', category: 'Bakery' },
+                    { name: 'Protein', required: 1, unit: 'portions', category: 'Meat' },
+                    { name: 'Cheese', required: 30, unit: 'g', category: 'Dairy' },
+                    { name: 'Vegetables', required: 0.5, unit: 'cup', category: 'Vegetable' }
+                ],
+                steps: [
+                    { text: 'Warm tortillas briefly in a dry pan.', media: 'tortilla' },
+                    { text: 'Layer protein, cheese, and veggies in center.', media: 'layer' },
+                    { text: 'Fold sides in, then roll tightly from bottom.', media: 'roll' },
+                    { text: 'Slice in half and serve!', media: 'serve' }
+                ]
+            },
+            'shakshuka': {
+                name: 'Classic Shakshuka', category: 'must-try', time: '25 min', difficulty: 'Medium',
+                image: 'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?auto=format&fit=crop&w=800&q=80',
+                desc: 'Eggs poached in spiced tomato sauce. A Middle Eastern breakfast classic.',
+                ingredients: [
+                    { name: 'Tomato', required: 4, unit: 'pcs', category: 'Vegetable' },
+                    { name: 'Eggs', required: 4, unit: 'pcs', category: 'Dairy' },
+                    { name: 'Onion', required: 1, unit: 'pcs', category: 'Vegetable' },
+                    { name: 'Garlic', required: 3, unit: 'cloves', category: 'Vegetable' },
+                    { name: 'Cumin', required: 1, unit: 'tsp', category: 'Pantry' }
+                ],
+                steps: [
+                    { text: 'Sauté onion and garlic until soft.', media: 'onion' },
+                    { text: 'Add tomatoes and spices. Simmer 10 minutes.', media: 'sauce' },
+                    { text: 'Make wells in sauce, crack eggs into each.', media: 'eggs' },
+                    { text: 'Cover and cook until egg whites set. Serve with bread.', media: 'serve' }
+                ]
+            },
+            'ramen-upgrade': {
+                name: 'Gourmet Instant Ramen', category: 'must-try', time: '15 min', difficulty: 'Easy',
+                image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80',
+                desc: 'Transform cheap ramen into a restaurant-worthy meal.',
+                ingredients: [
+                    { name: 'Instant Ramen', required: 1, unit: 'pack', category: 'Pantry' },
+                    { name: 'Eggs', required: 1, unit: 'pcs', category: 'Dairy' },
+                    { name: 'Green Onion', required: 1, unit: 'pcs', category: 'Vegetable' },
+                    { name: 'Sesame Oil', required: 1, unit: 'tsp', category: 'Pantry' }
+                ],
+                steps: [
+                    { text: 'Cook ramen according to package, drain most water.', media: 'ramen' },
+                    { text: 'Add egg and seasoning packet. Stir gently.', media: 'egg' },
+                    { text: 'Top with sliced green onion and sesame oil.', media: 'top' },
+                    { text: 'Optional: add leftover protein or veggies!', media: 'serve' }
+                ]
+            }
+        };
+
+        const chefRecipes = [
+            { key: 'truffle-pasta', name: 'Truffle Pasta', chef: 'Chef Marco', restaurant: 'Osteria Bella', time: '30 min', difficulty: 'Hard', image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80', desc: 'Handmade pasta with black truffle shavings.' },
+            { key: 'seafood-risotto', name: 'Seafood Risotto', chef: 'Restaurant Napoli', restaurant: 'Napoli Kitchen', time: '45 min', difficulty: 'Hard', image: 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?auto=format&fit=crop&w=800&q=80', desc: 'Creamy Arborio rice with fresh shrimp.' },
+            { key: 'beef-wellington', name: 'Beef Wellington', chef: 'Chef Gordon', restaurant: 'Fine Dining Co.', time: '90 min', difficulty: 'Expert', image: 'https://images.unsplash.com/photo-1546241072-48010ad2862c?auto=format&fit=crop&w=800&q=80', desc: 'Tender beef fillet wrapped in puff pastry.' }
+        ];
+
+        const dailyInspiration = ['shakshuka', 'chocolate-mug-cake', 'chicken-stirfry', 'banana-bread', 'ramen-upgrade', 'greek-salad'];
+        let stackIndex = 0;
+
+        // === RENDER FUNCTIONS ===
+        function createRecipeCard(key, isChef = false) {
+            const recipe = isChef ? chefRecipes.find(r => r.key === key) : recipes[key];
+            if(!recipe) return '';
+            const isFav = favorites.includes(recipe.name);
+            
+            if(isChef) {
+                return `
+                    <div class="recipe-card chef-recipe" onclick="goToSubscription()">
+                        <span class="chef-badge"><i class="fas fa-user-tie"></i> ${recipe.chef}</span>
+                        <img src="${recipe.image}" class="recipe-image" alt="${recipe.name}">
+                        <div class="recipe-content">
+                            <div class="recipe-chef">${recipe.restaurant}</div>
+                            <div class="recipe-name">${recipe.name}</div>
+                            <div class="recipe-desc">${recipe.desc}</div>
+                            <div class="recipe-meta">
+                                <span class="recipe-time"><i class="far fa-clock"></i> ${recipe.time}</span>
+                                <span style="color: var(--chef-gold); font-weight:600">Premium</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // NO MATCHING INFO ON RECIPE PAGE CARDS
+            return `
+                <div class="recipe-card" onclick="openRecipeDetail('${key}')">
+                    <img src="${recipe.image}" class="recipe-image" alt="${recipe.name}">
+                    <button class="favorite-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(event, this, '${recipe.name}')">
+                        <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+                    </button>
+                    <div class="recipe-content">
+                        <div class="recipe-name">${recipe.name}</div>
+                        <div class="recipe-desc">${recipe.desc}</div>
+                        <div class="recipe-meta">
+                            <span class="recipe-time"><i class="far fa-clock"></i> ${recipe.time}</span>
+                        </div>
+                        <button class="btn-view-recipe" onclick="event.stopPropagation(); openRecipeDetail('${key}')">
+                            <i class="fas fa-arrow-right"></i> View Recipe
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStackCards() {
+            const container = document.getElementById('stackContainer');
+            const navBtn = container.querySelector('.stack-nav');
+            container.innerHTML = '';
+            container.appendChild(navBtn);
+            for(let i = 0; i < 3; i++) {
+                const key = dailyInspiration[(stackIndex + i) % dailyInspiration.length];
+                const recipe = recipes[key];
+                if(!recipe) continue;
+                const card = document.createElement('div');
+                card.className = 'stack-card';
+                card.onclick = () => openRecipeDetail(key);
+                card.innerHTML = `
+                    <img src="${recipe.image}" alt="${recipe.name}">
+                    <div class="stack-card-content">
+                        <div class="stack-card-name">${recipe.name}</div>
+                        <div class="stack-card-meta">
+                            <span><i class="far fa-clock"></i> ${recipe.time}</span>
+                            <span><i class="fas fa-signal"></i> ${recipe.difficulty}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function nextStackCard() {
+            stackIndex = (stackIndex + 1) % dailyInspiration.length;
+            renderStackCards();
+        }
+
+        function renderSections() {
+            const container = document.getElementById('recipe-sections');
+            const sections = [
+                { title: 'To Your Liking', icon: 'fa-sliders', category: 'custom', keys: ['build-bowl', 'wrap-it-up'] },
+                { title: 'Must-Try Recipes', icon: 'fa-star', category: 'must-try', keys: ['shakshuka', 'ramen-upgrade'] },
+                { title: 'Desserts', icon: 'fa-cookie-bite', category: 'dessert', keys: ['chocolate-mug-cake', 'banana-pancakes'] },
+                { title: 'Baking', icon: 'fa-bread-slice', category: 'baking', keys: ['simple-cookies', 'banana-bread'] },
+                { title: 'Quick Meals', icon: 'fa-bolt', category: 'main', keys: ['egg-fried-rice', 'chicken-stirfry', 'pasta-aglio', 'greek-salad'] }
+            ];
+            container.innerHTML = sections.map(section => `
+                <div class="section-title">
+                    <i class="fas ${section.icon}"></i>
+                    ${section.title}
+                </div>
+                <div class="recipe-grid">
+                    ${section.keys.map(key => createRecipeCard(key)).join('')}
+                </div>
+                ${section.title !== 'Quick Meals' ? '<div class="section-divider"></div>' : ''}
+            `).join('');
+        }
+
+        function renderChefRecipes() {
+            document.getElementById('chef-recipes-grid').innerHTML = chefRecipes.map(r => createRecipeCard(r.key, true)).join('');
+        }
+
+        // === RECIPE DETAIL ===
+        function openRecipeDetail(recipeKey) {
+            const recipe = recipes[recipeKey];
+            if(!recipe) return;
+            
+            document.getElementById('detail-title').innerText = recipe.name;
+            document.getElementById('detail-chef').style.display = 'none';
+            document.getElementById('detail-time').innerText = recipe.time;
+            document.getElementById('detail-difficulty').innerText = recipe.difficulty;
+            document.getElementById('detail-image').src = recipe.image;
+            document.getElementById('detail-desc').innerText = recipe.desc;
+            
+            const listEl = document.getElementById('ingredients-list');
+            listEl.innerHTML = '';
+            recipe.ingredients.forEach(ing => {
+                const available = isIngredientAvailable(ing.name, ing.category);
+                const item = document.createElement('div');
+                item.className = 'ingredient-item';
+                item.innerHTML = `
+                    <span class="ingredient-name">${ing.name} (${ing.required} ${ing.unit})</span>
+                    ${available 
+                        ? `<span class="ingredient-status status-available">In Stock</span>` 
+                        : `<div><span class="ingredient-status status-missing">Need to buy</span>
+                           <a href="https://www.astronauts.id/" target="_blank" class="btn-buy-missing">Buy →</a></div>`
+                    }
+                `;
+                listEl.appendChild(item);
+            });
+            
+            const stepsEl = document.getElementById('steps-list');
+            stepsEl.innerHTML = recipe.steps.map((step, idx) => `
+                <div class="step-item">
+                    <div class="step-number">${idx + 1}</div>
+                    <div class="step-content">
+                        <div class="step-text">${step.text}</div>
+                        <div class="step-media"><i class="fas fa-${step.media || 'image'}"></i></div>
+                    </div>
+                </div>
+            `).join('');
+            
+            window.currentRecipeKey = recipeKey;
+            document.getElementById('recipeDetailModal').classList.add('active');
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        
+        function goToCookPage() {
+            if(window.currentRecipeKey) {
+                localStorage.setItem('keepkul_selected_recipe', window.currentRecipeKey);
+                window.location.href = 'cook.html';
+            }
+        }
+        
+        function goToSubscription() { alert('👨‍🍳 Chef\'s Recipes are part of KeepKul Premium!'); }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.recipe-card:not(.chef-recipe)').forEach(card => {
+                const name = card.querySelector('.recipe-name')?.innerText.toLowerCase() || '';
+                card.style.display = name.includes(term) ? '' : 'none';
+            });
+        });
+
+        window.onload = function() {
+            renderStackCards();
+            renderSections();
+            renderChefRecipes();
+        };
+    </script>
+</body>
+</html>

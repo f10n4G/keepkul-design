@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeepKul - Profile</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Profile Specific Styles */
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-radius: 0 0 24px 24px;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: var(--primary);
+            font-size: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .plan-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .plan-badge.premium {
+            background: #D4AF37;
+        }
+
+        .plan-badge.basic {
+            background: #10B981;
+        }
+
+        /* Editable Form */
+        .form-section {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 6px;
+        }
+
+        /* Consistent Input & Dropdown Styling */
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--surface);
+            color: var(--text-main);
+            transition: all 0.3s;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+            font-size: 14px;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-input[readonly] {
+            background: #F1F5F9;
+            cursor: not-allowed;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-save:disabled {
+            background: #CBD5E1;
+            cursor: not-allowed;
+        }
+
+        /* Subscription Cards */
+        .subscription-section {
+            margin-top: 30px;
+        }
+
+        .plan-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+        }
+
+        .plan-card.active {
+            border-color: var(--primary);
+            background: #EFF6FF;
+        }
+
+        .plan-card.premium {
+            border-color: #D4AF37;
+        }
+
+        .plan-card.premium.active {
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+        }
+
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .plan-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .plan-price {
+            font-size: 14px;
+            color: var(--text-light);
+            text-align: right;
+        }
+
+        .plan-price .amount {
+            display: block;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .plan-features {
+            list-style: none;
+            margin-bottom: 15px;
+        }
+
+        .plan-features li {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: start;
+            gap: 8px;
+        }
+
+        .plan-features li i {
+            color: var(--success);
+            margin-top: 3px;
+            font-size: 12px;
+        }
+
+        .plan-features li.disabled {
+            color: #CBD5E1;
+            text-decoration: line-through;
+        }
+
+        .plan-features li.disabled i {
+            color: #CBD5E1;
+        }
+
+        .plan-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .plan-btn.current {
+            background: #E2E8F0;
+            color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        .plan-btn.upgrade {
+            background: var(--primary);
+            color: white;
+        }
+
+        .plan-btn.upgrade:hover {
+            background: var(--primary-dark);
+        }
+
+        .plan-btn.premium {
+            background: #D4AF37;
+            color: white;
+        }
+
+        .plan-btn.premium:hover {
+            background: #B89628;
+        }
+
+        .current-plan-indicator {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text-main);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 9999;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        .toast.info {
+            background: var(--primary);
+        }
+
+        /* Payment Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: scale(0.9);
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #E2E8F0;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .modal-text {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="profile-name" id="displayName">Alex Johnson</div>
+        <div class="profile-email" id="displayEmail">alex@example.com</div>
+        <span class="plan-badge" id="currentPlanBadge">Explorer</span>
+    </div>
+
+    <div class="container">
+        <!-- Profile Settings Form -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-user-pen"></i>
+                Personal Information
+            </div>
+
+            <form id="profileForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="inputName" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="inputEmail" placeholder="your@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" id="inputPhone" placeholder="+62 xxx xxxx xxxx">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Gender</label>
+                    <div class="select-wrapper">
+                        <select class="form-select" id="inputGender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="prefer-not">Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Language</label>
+                    <div class="select-wrapper">
+                        <select class="form-select" id="inputLanguage">
+                            <option value="en">English</option>
+                            <option value="id">Bahasa Indonesia</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Dietary Preferences</label>
+                    <div class="select-wrapper">
+                        <select class="form-select" id="inputDietary">
+                            <option value="none">No Preference</option>
+                            <option value="vegetarian">Vegetarian</option>
+                            <option value="vegan">Vegan</option>
+                            <option value="halal">Halal</option>
+                            <option value="gluten-free">Gluten-Free</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i>
+                    Save Changes
+                </button>
+            </form>
+        </div>
+
+        <!-- Subscription Plans -->
+        <div class="subscription-section">
+            <div class="section-title">
+                <i class="fas fa-crown"></i>
+                Subscription Plans
+            </div>
+
+            <!-- Explorer Plan -->
+            <div class="plan-card" data-plan="explorer">
+                <div class="plan-header">
+                    <span class="plan-name">Explorer</span>
+                    <div class="plan-price">
+                        <span class="amount">Rp 0</span>
+                        <span>/month</span>
+                    </div>
+                </div>
+                <ul class="plan-features">
+                    <li><i class="fas fa-check"></i> Manual, Voice, Photo Input</li>
+                    <li><i class="fas fa-check"></i> Standard Recipe Library</li>
+                    <li><i class="fas fa-check"></i> Manual Cooking Steps</li>
+                    <li><i class="fas fa-check"></i> Auto Inventory Deduction</li>
+                    <li class="disabled"><i class="fas fa-times"></i> AI Substitution</li>
+                    <li class="disabled"><i class="fas fa-times"></i> Family Sync</li>
+                </ul>
+                <button class="plan-btn current" disabled>Current Plan</button>
+            </div>
+
+            <!-- Smart Cook Plan -->
+            <div class="plan-card" data-plan="basic">
+                <div class="plan-header">
+                    <span class="plan-name">Smart Cook</span>
+                    <div class="plan-price">
+                        <span class="amount">Rp 29.000</span>
+                        <span>/month</span>
+                    </div>
+                </div>
+                <ul class="plan-features">
+                    <li><i class="fas fa-check"></i> Everything in Explorer</li>
+                    <li><i class="fas fa-check"></i> Barcode & Receipt Scan</li>
+                    <li><i class="fas fa-check"></i> Advanced Recipe Filters</li>
+                    <li><i class="fas fa-check"></i> Smart Substitution AI</li>
+                    <li class="disabled"><i class="fas fa-times"></i> Voice Cooking Control</li>
+                    <li class="disabled"><i class="fas fa-times"></i> Family Sync</li>
+                </ul>
+                <button class="plan-btn upgrade" onclick="initiateUpgrade('basic')">Upgrade to Basic</button>
+            </div>
+
+            <!-- Master Chef Plan -->
+            <div class="plan-card premium" data-plan="premium">
+                <div class="current-plan-indicator" style="display: none;">Most Popular</div>
+                <div class="plan-header">
+                    <span class="plan-name" style="color: #D4AF37;">Master Chef</span>
+                    <div class="plan-price">
+                        <span class="amount" style="color: #D4AF37;">Rp 39.000</span>
+                        <span>/month</span>
+                    </div>
+                </div>
+                <ul class="plan-features">
+                    <li><i class="fas fa-check"></i> Everything in Basic</li>
+                    <li><i class="fas fa-check"></i> Unlimited AI Scanning</li>
+                    <li><i class="fas fa-check"></i> Exclusive Chef Recipes</li>
+                    <li><i class="fas fa-check"></i> Hands-free Voice Control</li>
+                    <li><i class="fas fa-check"></i> Auto-refill Shopping List</li>
+                    <li><i class="fas fa-check"></i> Family Sync & Meal Planner</li>
+                </ul>
+                <button class="plan-btn premium" onclick="initiateUpgrade('premium')">Upgrade to Premium</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-content">
+            <div class="loading-spinner"></div>
+            <div class="modal-title">Secure Payment</div>
+            <div class="modal-text" id="modalText">Redirecting to payment gateway...</div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Changes saved successfully!</span>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="nav-bar">
+        <a href="index.html" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="recipes.html" class="nav-item">
+            <i class="fas fa-book-open"></i>
+            <span>Recipes</span>
+        </a>
+        <a href="cook.html" class="nav-item">
+            <i class="fas fa-utensils"></i>
+            <span>Cook</span>
+        </a>
+        <a href="insights.html" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Insights</span>
+        </a>
+        <a href="profile.html" class="nav-item active">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script>
+        // ============================================
+        // PROFILE MANAGEMENT SYSTEM
+        // ============================================
+
+        // Default user data
+        const defaultUserData = {
+            name: 'Alex Johnson',
+            email: 'alex@example.com',
+            phone: '',
+            gender: 'male',
+            language: 'en',
+            dietary: 'none',
+            plan: 'explorer'
+        };
+
+        // Load user data from localStorage or use default
+        function loadUserData() {
+            const saved = localStorage.getItem('keepkul_user');
+            return saved ? JSON.parse(saved) : defaultUserData;
+        }
+
+        // Save user data to localStorage
+        function saveUserData(data) {
+            localStorage.setItem('keepkul_user', JSON.stringify(data));
+        }
+
+        // Initialize profile page
+        function initProfile() {
+            const userData = loadUserData();
+            
+            // Fill form fields
+            document.getElementById('inputName').value = userData.name || '';
+            document.getElementById('inputEmail').value = userData.email || '';
+            document.getElementById('inputPhone').value = userData.phone || '';
+            document.getElementById('inputGender').value = userData.gender || 'male';
+            document.getElementById('inputLanguage').value = userData.language || 'en';
+            document.getElementById('inputDietary').value = userData.dietary || 'none';
+            
+            // Update display
+            document.getElementById('displayName').textContent = userData.name || 'Alex Johnson';
+            document.getElementById('displayEmail').textContent = userData.email || 'alex@example.com';
+            
+            // Update plan display
+            updatePlanDisplay(userData.plan);
+        }
+
+        // Update plan badge and cards
+        function updatePlanDisplay(currentPlan) {
+            const badge = document.getElementById('currentPlanBadge');
+            const planCards = document.querySelectorAll('.plan-card');
+            
+            // Reset all cards
+            planCards.forEach(card => {
+                card.classList.remove('active');
+                const indicator = card.querySelector('.current-plan-indicator');
+                if (indicator) indicator.style.display = 'none';
+                
+                const btn = card.querySelector('.plan-btn');
+                const planType = card.dataset.plan;
+                
+                if (currentPlan === planType) {
+                    // This is the current plan
+                    card.classList.add('active');
+                    btn.className = 'plan-btn current';
+                    btn.textContent = 'Current Plan';
+                    btn.disabled = true;
+                    
+                    if (currentPlan === 'premium' && indicator) {
+                        indicator.style.display = 'block';
+                    }
+                } else {
+                    // Not current plan - show upgrade button
+                    if (planType === 'premium') {
+                        btn.className = 'plan-btn premium';
+                        btn.textContent = 'Upgrade to Premium';
+                        btn.disabled = false;
+                    } else if (planType === 'basic') {
+                        btn.className = 'plan-btn upgrade';
+                        btn.textContent = 'Upgrade to Basic';
+                        btn.disabled = false;
+                    } else {
+                        // Explorer (usually free/downgrade)
+                        btn.className = 'plan-btn current';
+                        btn.textContent = 'Current Plan';
+                        btn.disabled = true;
+                    }
+                }
+            });
+
+            // Update badge
+            badge.textContent = currentPlan === 'explorer' ? 'Explorer' : 
+                               currentPlan === 'basic' ? 'Smart Cook' : 'Master Chef';
+            badge.className = 'plan-badge ' + (currentPlan === 'premium' ? 'premium' : 
+                                              currentPlan === 'basic' ? 'basic' : '');
+        }
+
+        // Handle form submission
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userData = loadUserData();
+            
+            // Update user data
+            userData.name = document.getElementById('inputName').value;
+            userData.email = document.getElementById('inputEmail').value;
+            userData.phone = document.getElementById('inputPhone').value;
+            userData.gender = document.getElementById('inputGender').value;
+            userData.language = document.getElementById('inputLanguage').value;
+            userData.dietary = document.getElementById('inputDietary').value;
+            
+            // Save to localStorage
+            saveUserData(userData);
+            
+            // Update display
+            document.getElementById('displayName').textContent = userData.name;
+            document.getElementById('displayEmail').textContent = userData.email;
+            
+            // Show success toast
+            showToast('Profile updated successfully!', 'success');
+        });
+
+        // Initiate Upgrade (Payment Simulation ONLY)
+        function initiateUpgrade(plan) {
+            const modal = document.getElementById('paymentModal');
+            const modalText = document.getElementById('modalText');
+            
+            // Show modal
+            modal.classList.add('active');
+            
+            // Simulate loading process
+            setTimeout(() => {
+                modalText.textContent = "Connecting to payment provider...";
+            }, 1500);
+
+            setTimeout(() => {
+                modalText.textContent = "Verifying secure connection...";
+            }, 3000);
+
+            setTimeout(() => {
+                // Close modal without changing plan
+                modal.classList.remove('active');
+                
+                // Reset text for next time
+                setTimeout(() => {
+                    modalText.textContent = "Redirecting to payment gateway...";
+                }, 500);
+
+                // Show info toast (Plan NOT changed)
+                showToast('Payment simulation complete. Real integration coming soon.', 'info');
+                
+            }, 4500);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = 'toast ' + type + ' show';
+            
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initProfile);
+    </script>
+</body>
+</html>

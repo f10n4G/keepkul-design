@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KeepKul - Smart Inventory</title>
+    <!-- Tambahkan di dalam <head>, setelah tag <title> -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-deep: #1F3A5F;
+            --primary-blue: #2F5D8A;
+            --accent-blue: #4A86C5;
+            --soft-blue: #6F97C7;
+            --light-blue: #AFC8E8;
+            --sky-tint: #DDE8F5;
+            --white: #ffffff;
+            --bg-body: #F4F7FB;
+            
+            /* Status Colors */
+            --danger: #E74C3C;
+            --danger-light: #FADBD8;
+            --warning: #F39C12;
+            --warning-light: #FDEBD0;
+            --success: #27AE60;
+            --success-light: #D5F5E3;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--primary-deep); padding-bottom: 90px; }
+
+        /* --- Header --- */
+        header {
+            background: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 1.4rem; font-weight: 800; color: var(--primary-deep); display: flex; align-items: center; gap: 8px; }
+        .logo i { color: var(--accent-blue); }
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .notification-bell:hover { background: var(--sky-tint); }
+        .notification-bell i { font-size: 1.3rem; color: var(--primary-deep); }
+        .badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        /* --- Notification Sidebar --- */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+        .notification-sidebar {
+            position: fixed;
+            top: 0;
+            right: -50%;
+            width: 50%;
+            max-width: 350px;
+            height: 100%;
+            background: white;
+            z-index: 2001;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .notification-sidebar.active {
+            right: 0;
+        }
+        .sidebar-header {
+            padding: 20px;
+            background: var(--primary-deep);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sidebar-header h3 { font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .close-sidebar {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .sidebar-notification {
+            background: var(--sky-tint);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-blue);
+        }
+        .sidebar-notification.urgent {
+            background: #FFF5F5;
+            border-left-color: var(--danger);
+        }
+        .sidebar-notification.trending {
+            background: #F0FFF4;
+            border-left-color: var(--success);
+        }
+        .notif-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .notif-text {
+            font-size: 0.8rem;
+            color: var(--soft-blue);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .notif-actions-sidebar {
+            display: flex;
+            gap: 8px;
+        }
+        .notif-btn-small {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .notif-btn-small:hover { opacity: 0.9; }
+        .btn-cook-small { background: var(--primary-blue); color: white; }
+        .btn-buy-small { background: white; color: var(--primary-deep); border: 1px solid var(--light-blue); }
+
+        /* --- Stats Cards --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid transparent;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .stat-number { font-size: 1.4rem; font-weight: 700; margin-bottom: 4px; }
+        .stat-label { font-size: 0.7rem; color: var(--soft-blue); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        /* Status Specifics */
+        .stat-expired { border-color: var(--danger-light); background: #FFF5F5; }
+        .stat-expired .stat-number { color: var(--danger); }
+        
+        .stat-today { border-color: var(--warning-light); background: #FFFBF0; }
+        .stat-today .stat-number { color: var(--warning); }
+        
+        .stat-upcoming { border-color: var(--sky-tint); background: #F0F8FF; }
+        .stat-upcoming .stat-number { color: var(--primary-blue); }
+
+        /* --- CTA Banner --- */
+        .cta-banner {
+            margin: 0 20px 25px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(31, 58, 95, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .cta-banner:active { transform: scale(0.98); }
+        .cta-banner-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%), url('https://images.unsplash.com/photo-1495521821757-a1efb6729352?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.9;
+        }
+        .cta-banner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(31, 58, 95, 0.9) 0%, rgba(47, 93, 138, 0.8) 100%);
+        }
+        .cta-banner-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            padding: 30px 20px;
+        }
+        .cta-banner h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .cta-banner p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        .cta-button {
+            background: white;
+            color: var(--primary-deep);
+            padding: 14px 40px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        /* --- Filter Bar --- */
+        .filter-bar {
+            padding: 0 20px 15px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+        }
+        .filter-chip {
+            padding: 8px 16px;
+            background: var(--white);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--soft-blue);
+            white-space: nowrap;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .filter-chip.active {
+            background: var(--primary-deep);
+            color: white;
+            box-shadow: 0 4px 10px rgba(31, 58, 95, 0.2);
+        }
+
+        /* --- Inventory List --- */
+        .inventory-section { padding: 0 20px; }
+        .section-header {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--soft-blue);
+            text-transform: uppercase;
+            margin: 20px 0 10px;
+            padding-left: 5px;
+        }
+        
+        .item-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .item-card:active { transform: scale(0.98); }
+        
+        .item-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--sky-tint);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+        }
+        .item-details { flex: 1; }
+        .item-name { font-weight: 600; font-size: 0.95rem; color: var(--primary-deep); }
+        .item-meta { font-size: 0.75rem; color: var(--soft-blue); margin-top: 3px; }
+        .item-days {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-left: auto;
+        }
+        .days-crit { background: var(--danger-light); color: var(--danger); }
+        .days-warn { background: var(--warning-light); color: var(--warning); }
+        .days-safe { background: var(--success-light); color: var(--success); }
+
+        /* --- FAB --- */
+        .fab {
+            position: fixed;
+            bottom: 85px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary-deep);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(31, 58, 95, 0.4);
+            z-index: 900;
+            cursor: pointer;
+        }
+
+        /* --- Modals & Overlays --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(31, 58, 95, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 2000;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-height: 90vh;
+            border-radius: 25px 25px 0 0;
+            padding: 25px;
+            overflow-y: auto;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 1.2rem; font-weight: 700; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--soft-blue); cursor: pointer; }
+
+        /* Input Styles */
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--primary-deep); }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 10px;
+            background: #F8F9FA;
+            font-size: 0.95rem;
+        }
+        .form-row { display: flex; gap: 10px; }
+        .form-row .form-group { flex: 1; }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-deep);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        /* Scanning & Voice UI */
+        .scan-interface, .voice-interface {
+            text-align: center;
+            padding: 40px 0;
+        }
+        .scan-box {
+            width: 200px;
+            height: 200px;
+            border: 2px dashed var(--accent-blue);
+            border-radius: 20px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: #f0f4f8;
+        }
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-deep);
+            animation: scanMove 2s infinite linear;
+        }
+        @keyframes scanMove { 0% { top: 0; } 100% { top: 100%; } }
+
+        .mic-pulse {
+            width: 80px;
+            height: 80px;
+            background: var(--danger);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); } 70% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(231, 76, 60, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); } }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #eee;
+            z-index: 1000;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #ccc; font-size: 0.7rem; gap: 4px; cursor: pointer; }
+        .nav-item i { font-size: 1.2rem; }
+        .nav-item.active { color: var(--primary-deep); }
+    </style>
+</head>
+
+   <nav class="bottom-nav">
+        <div class="nav-item active" onclick="window.location.href='index.html'"><i class="fas fa-home"></i><span>Home</span></div>
+        <div class="nav-item" onclick="window.location.href='recipes.html'"><i class="fas fa-book-open"></i><span>Recipes</span></div>
+        <div class="nav-item" onclick="window.location.href='cook.html'"><i class="fas fa-fire"></i><span>Cook</span></div>
+        <div class="nav-item" onclick="window.location.href='insights.html'"><i class="fas fa-chart-pie"></i><span>Insights</span></div>
+        <div class="nav-item" onclick="window.location.href='profile.html'"><i class="fas fa-user"></i><span>Profile</span></div>
+    </nav>
+
+<body>
+
+    <header>
+        <div class="logo"><i class="fas fa-clipboard-check"></i> KeepKul</div>
+        <div class="notification-bell" onclick="toggleSidebar()">
+            <i class="far fa-bell"></i>
+            <span class="badge"></span>
+        </div>
+    </header>
+
+    <!-- Notification Sidebar -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div class="notification-sidebar" id="notifSidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-bell"></i> Notifications</h3>
+            <button class="close-sidebar" onclick="toggleSidebar()">&times;</button>
+        </div>
+        <div class="sidebar-content" id="sidebar-notifications">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- PAGE: HOME -->
+    <div id="home-page">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="count-all">0</div>
+                <div class="stat-label">All Items</div>
+            </div>
+            <div class="stat-card stat-today">
+                <div class="stat-number" id="count-today">0</div>
+                <div class="stat-label">Due Today</div>
+            </div>
+            <div class="stat-card stat-upcoming">
+                <div class="stat-number" id="count-upcoming">0</div>
+                <div class="stat-label">Upcoming</div>
+            </div>
+            <div class="stat-card stat-expired">
+                <div class="stat-number" id="count-expired">0</div>
+                <div class="stat-label">Expired</div>
+            </div>
+        </div>
+
+        <!-- CTA Banner -->
+        <div class="cta-banner" onclick="window.location.href='recipes.html'">
+            <div class="cta-banner-bg"></div>
+            <div class="cta-banner-overlay"></div>
+            <div class="cta-banner-content">
+                <h2>What can you cook today?</h2>
+                <p>Find recipes using your ingredients</p>
+                <button class="cta-button">Get Recipes</button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+            <div class="filter-chip active" onclick="setFilter('all', this)">All</div>
+            <div class="filter-chip" onclick="setFilter('category', this)">By Category</div>
+            <div class="filter-chip" onclick="setFilter('expiry', this)">By Expiry</div>
+        </div>
+
+        <!-- List -->
+        <div class="inventory-section" id="inventory-list">
+            <!-- JS will populate items here -->
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fab" onclick="openAddMenu()">
+        <i class="fas fa-plus"></i>
+    </div>
+
+    <!-- Bottom Navigation -->
+<nav class="nav-bar">
+    <a href="index.html" class="nav-item">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+    </a>
+    <a href="recipes.html" class="nav-item">
+        <i class="fas fa-book-open"></i>
+        <span>Recipes</span>
+    </a>
+    <a href="cook.html" class="nav-item">
+        <i class="fas fa-utensils"></i>
+        <span>Cook</span>
+    </a>
+    <a href="insights.html" class="nav-item">
+        <i class="fas fa-chart-line"></i>
+        <span>Insights</span>
+    </a>
+    <a href="profile.html" class="nav-item active">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+    </a>
+</nav>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. Add Method Selection -->
+    <div id="modal-add-method" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add Item</div>
+                <button class="close-btn" onclick="closeModal('modal-add-method')">&times;</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                <div class="filter-chip" style="text-align: center; padding: 20px;" onclick="startPhotoFlow()">
+                    <i class="fas fa-camera" style="font-size: 1.5rem; display: block; margin-bottom: 10px; color: var(--primary-blue);"></i>
+                    Photo
+                </div>
+                <div class="filter-chip" style="text-align: center; padding: 20px;" onclick="startVoiceFlow()">
+                    <i class="fas fa-microphone" style="font-size: 1.5rem; display: block; margin-bottom: 10px; color: var(--primary-blue);"></i>
+                    Voice
+                </div>
+                <div class="filter-chip" style="text-align: center; padding: 20px;" onclick="openManualForm()">
+                    <i class="fas fa-keyboard" style="font-size: 1.5rem; display: block; margin-bottom: 10px; color: var(--primary-blue);"></i>
+                    Manual
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Photo Scanning Interface -->
+    <div id="modal-scan" class="modal-overlay">
+        <div class="modal-content" style="text-align: center;">
+            <div class="scan-interface">
+                <div class="scan-box">
+                    <div class="scan-line"></div>
+                    <i class="fas fa-image" style="font-size: 3rem; color: #ccc;"></i>
+                </div>
+                <h3>Scanning Product...</h3>
+                <p style="color: var(--soft-blue); margin-top: 10px;">Align barcode or label within frame</p>
+                <button class="btn-primary" style="margin-top: 30px; background: var(--soft-blue);" onclick="simulateScanComplete()">Simulate Scan Complete</button>
+                <button class="close-btn" style="margin-top: 10px;" onclick="closeModal('modal-scan')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Voice Recording Interface -->
+    <div id="modal-voice" class="modal-overlay">
+        <div class="modal-content" style="text-align: center;">
+            <div class="voice-interface">
+                <div class="mic-pulse"><i class="fas fa-microphone"></i></div>
+                <h3>Listening...</h3>
+                <p style="color: var(--soft-blue); margin-top: 10px;">Say: "Two eggs, expires in 5 days"</p>
+                <button class="btn-primary" style="margin-top: 30px; background: var(--soft-blue);" onclick="simulateVoiceComplete()">Simulate Voice Input</button>
+                <button class="close-btn" style="margin-top: 10px;" onclick="closeModal('modal-voice')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Manual Input / Confirmation Form (Shared) -->
+    <div id="modal-form" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="form-title">Add Item</div>
+                <button class="close-btn" onclick="closeModal('modal-form')">&times;</button>
+            </div>
+            
+            <form id="item-form" onsubmit="handleFormSubmit(event)">
+                <input type="hidden" id="edit-index" value="-1">
+                
+                <div class="form-group">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" id="inp-name" class="form-input" required placeholder="e.g. Milk">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="inp-category" class="form-select">
+                            <option value="Dairy">Dairy</option>
+                            <option value="Meat">Meat</option>
+                            <option value="Vegetable">Vegetable</option>
+                            <option value="Fruit">Fruit</option>
+                            <option value="Bakery">Bakery</option>
+                            <option value="Pantry">Pantry</option>
+                            <option value="Drinks">Drinks</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount</label>
+                        <input type="number" id="inp-amount" class="form-input" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unit</label>
+                        <select id="inp-unit" class="form-select">
+                            <option value="pcs">pcs</option>
+                            <option value="portions">portions</option>
+                            <option value="g">g</option>
+                            <option value="kg">kg</option>
+                            <option value="ml">ml</option>
+                            <option value="l">l</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Expiration Date</label>
+                    <input type="date" id="inp-date" class="form-input" required>
+                </div>
+
+                <button type="submit" class="btn-primary">Save Item</button>
+                
+                <!-- Delete Button (Only visible in Edit Mode) -->
+                <button type="button" id="btn-delete" class="btn-primary" style="background: var(--danger); margin-top: 10px; display: none;" onclick="deleteItem()">Delete Item</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STATE ---
+        let inventory = [
+            { id: 1, name: "Chicken Breast", category: "Meat", amount: 2, unit: "portions", date: getFutureDate(1) },
+            { id: 2, name: "Milk", category: "Dairy", amount: 1, unit: "l", date: getFutureDate(0) },
+            { id: 3, name: "Spinach", category: "Vegetable", amount: 200, unit: "g", date: getFutureDate(-1) },
+            { id: 4, name: "Cheddar Cheese", category: "Dairy", amount: 1, unit: "block", date: getFutureDate(10) },
+            { id: 5, name: "Eggs", category: "Dairy", amount: 6, unit: "pcs", date: getFutureDate(5) },
+            { id: 6, name: "Yogurt", category: "Dairy", amount: 2, unit: "pcs", date: getFutureDate(1) }
+        ];
+
+        let currentFilter = 'all';
+        let scanResult = null;
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            renderNotifications();
+            renderSidebarNotifications();
+            renderStats();
+            renderList();
+            document.getElementById('inp-date').min = new Date().toISOString().split("T")[0];
+        };
+
+        // --- HELPER FUNCTIONS ---
+        function getFutureDate(daysFromNow) {
+            const date = new Date();
+            date.setDate(date.getDate() + daysFromNow);
+            return date.toISOString().split('T')[0];
+        }
+
+        function getDaysLeft(dateString) {
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const expDate = new Date(dateString);
+            const diffTime = expDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+            return diffDays;
+        }
+
+        function getCategoryIcon(cat) {
+            const map = {
+                'Meat': 'fa-drumstick-bite',
+                'Dairy': 'fa-cheese',
+                'Vegetable': 'fa-carrot',
+                'Fruit': 'fa-apple-alt',
+                'Bakery': 'fa-bread-slice',
+                'Drinks': 'fa-wine-bottle',
+                'Pantry': 'fa-box',
+                'Others': 'fa-box-open'
+            };
+            return map[cat] || 'fa-box';
+        }
+
+        // --- NOTIFICATION SIDEBAR ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('notifSidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function renderSidebarNotifications() {
+            const container = document.getElementById('sidebar-notifications');
+            container.innerHTML = '';
+
+            // Urgent: Expiring soon
+            const expiringSoon = inventory.filter(i => {
+                const days = getDaysLeft(i.date);
+                return days >= 0 && days <= 2;
+            });
+
+            expiringSoon.forEach(item => {
+                const days = getDaysLeft(item.date);
+                const msg = days === 0 ? "expires TODAY" : `expires in ${days} days`;
+                
+                const notif = document.createElement('div');
+                notif.className = 'sidebar-notification urgent';
+                notif.innerHTML = `
+                    <div class="notif-title"><i class="fas fa-exclamation-circle" style="color: var(--danger);"></i> Expiring Soon</div>
+                    <div class="notif-text">Your <strong>${item.name}</strong> ${msg}. Try making Yogurt Pancakes or Chicken Stir-fry!</div>
+                    <div class="notif-actions-sidebar">
+                        <button class="notif-btn-small btn-cook-small" onclick="window.location.href='cook.html'">Cook It</button>
+                        <button class="notif-btn-small btn-buy-small" onclick="window.open('https://www.astronauts.id/?srsltid=AfmBOorJwEOi0Cd6wvtuAEE19jUgvwvLw1lM_ttm8XBHU0hivPXt_1pf', '_blank')">Buy More</button>
+                    </div>
+                `;
+                container.appendChild(notif);
+            });
+
+            // Trending/Monetization
+            const trending = document.createElement('div');
+            trending.className = 'sidebar-notification trending';
+            trending.innerHTML = `
+                <div class="notif-title"><i class="fas fa-fire" style="color: var(--success);"></i> Trending Now</div>
+                <div class="notif-text">Avocados are super popular this week! Add them to your shopping list for healthy meals.</div>
+                <div class="notif-actions-sidebar">
+                    <button class="notif-btn-small btn-buy-small" onclick="window.open('https://www.astronauts.id/?srsltid=AfmBOorJwEOi0Cd6wvtuAEE19jUgvwvLw1lM_ttm8XBHU0hivPXt_1pf', '_blank')">Try It!</button>
+                </div>
+            `;
+            container.appendChild(trending);
+
+            // Premium/Sponsored
+            const sponsored = document.createElement('div');
+            sponsored.className = 'sidebar-notification';
+            sponsored.innerHTML = `
+                <div class="notif-title"><i class="fas fa-star" style="color: gold;"></i> Premium Cook</div>
+                <div class="notif-text">Try the new "Maggi Secret Recipe" - Chicken Teriyaki Bowl. Sponsored by Maggi.</div>
+                <div class="notif-actions-sidebar">
+                    <button class="notif-btn-small btn-cook-small" onclick="window.location.href='recipes.html'">View Recipe</button>
+                </div>
+            `;
+            container.appendChild(sponsored);
+        }
+
+        // --- RENDERING ---
+        function renderNotifications() {
+            // For badge count
+            const expiringCount = inventory.filter(i => {
+                const days = getDaysLeft(i.date);
+                return days >= 0 && days <= 2;
+            }).length;
+            
+            const badge = document.querySelector('.badge');
+            if(expiringCount > 0) {
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function renderStats() {
+            let all = inventory.length;
+            let today = 0;
+            let upcoming = 0;
+            let expired = 0;
+
+            inventory.forEach(i => {
+                const days = getDaysLeft(i.date);
+                if(days < 0) expired++;
+                else if(days === 0) today++;
+                else if(days <= 7) upcoming++;
+            });
+
+            document.getElementById('count-all').innerText = all;
+            document.getElementById('count-today').innerText = today;
+            document.getElementById('count-upcoming').innerText = upcoming;
+            document.getElementById('count-expired').innerText = expired;
+        }
+
+        function renderList() {
+            const container = document.getElementById('inventory-list');
+            container.innerHTML = '';
+
+            let displayData = [...inventory];
+
+            if (currentFilter === 'category') {
+                displayData.sort((a, b) => a.category.localeCompare(b.category));
+            } else if (currentFilter === 'expiry') {
+                displayData.sort((a, b) => new Date(a.date) - new Date(b.date));
+            }
+
+            let lastGroup = '';
+
+            displayData.forEach((item) => {
+                const days = getDaysLeft(item.date);
+                let groupTitle = '';
+                let daysClass = 'days-safe';
+                let daysText = `${days} days left`;
+
+                if (currentFilter === 'expiry') {
+                    if (days < 0) { groupTitle = 'Expired'; daysClass = 'days-crit'; daysText = 'Expired'; }
+                    else if (days === 0) { groupTitle = 'Due Today'; daysClass = 'days-crit'; }
+                    else if (days <= 3) { groupTitle = 'Upcoming'; daysClass = 'days-warn'; }
+                    else { groupTitle = 'Long Term'; }
+                } else if (currentFilter === 'category') {
+                    groupTitle = item.category;
+                } else {
+                    if (days < 0) groupTitle = 'Expired';
+                    else if (days <= 2) groupTitle = 'Priority';
+                    else groupTitle = 'In Stock';
+                }
+
+                if (groupTitle !== lastGroup) {
+                    const header = document.createElement('div');
+                    header.className = 'section-header';
+                    header.innerText = groupTitle;
+                    container.appendChild(header);
+                    lastGroup = groupTitle;
+                }
+
+                const itemEl = document.createElement('div');
+                itemEl.className = 'item-card';
+                itemEl.onclick = () => {
+                    const originalIndex = inventory.findIndex(i => i.id === item.id);
+                    openEditForm(originalIndex);
+                };
+
+                itemEl.innerHTML = `
+                    <div class="item-icon"><i class="fas ${getCategoryIcon(item.category)}"></i></div>
+                    <div class="item-details">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-meta">${item.amount} ${item.unit} • ${item.category}</div>
+                    </div>
+                    <div class="item-days ${daysClass}">${daysText}</div>
+                `;
+                container.appendChild(itemEl);
+            });
+        }
+
+        function setFilter(type, element) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-chip').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            renderList();
+        }
+
+        // --- MODAL FLOWS ---
+        function openAddMenu() {
+            document.getElementById('modal-add-method').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function startPhotoFlow() {
+            closeModal('modal-add-method');
+            document.getElementById('modal-scan').style.display = 'flex';
+        }
+
+        function simulateScanComplete() {
+            scanResult = {
+                name: "Greek Yogurt",
+                category: "Dairy",
+                amount: 1,
+                unit: "pcs",
+                date: getFutureDate(14)
+            };
+            closeModal('modal-scan');
+            openConfirmationForm(scanResult, "Photo Scan Result");
+        }
+
+        function startVoiceFlow() {
+            closeModal('modal-add-method');
+            document.getElementById('modal-voice').style.display = 'flex';
+        }
+
+        function simulateVoiceComplete() {
+            scanResult = {
+                name: "Bananas",
+                category: "Fruit",
+                amount: 5,
+                unit: "pcs",
+                date: getFutureDate(4)
+            };
+            closeModal('modal-voice');
+            openConfirmationForm(scanResult, "Voice Input");
+        }
+
+        function openManualForm() {
+            closeModal('modal-add-method');
+            scanResult = null;
+            openConfirmationForm(null, "Manual Entry");
+        }
+
+        function openConfirmationForm(data, title) {
+            const modal = document.getElementById('modal-form');
+            document.getElementById('form-title').innerText = title;
+            document.getElementById('edit-index').value = "-1";
+            document.getElementById('btn-delete').style.display = 'none';
+
+            if(data) {
+                document.getElementById('inp-name').value = data.name;
+                document.getElementById('inp-category').value = data.category;
+                document.getElementById('inp-amount').value = data.amount;
+                document.getElementById('inp-unit').value = data.unit;
+                document.getElementById('inp-date').value = data.date;
+            } else {
+                document.getElementById('item-form').reset();
+                document.getElementById('inp-date').value = getFutureDate(7);
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        // --- FORM HANDLING ---
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('inp-name').value;
+            const category = document.getElementById('inp-category').value;
+            const amount = document.getElementById('inp-amount').value;
+            const unit = document.getElementById('inp-unit').value;
+            const date = document.getElementById('inp-date').value;
+            const editIndex = document.getElementById('edit-index').value;
+
+            const newItem = {
+                id: Date.now(),
+                name, category, amount, unit, date
+            };
+
+            if(editIndex === "-1") {
+                inventory.push(newItem);
+            } else {
+                inventory[editIndex] = { ...inventory[editIndex], ...newItem };
+            }
+
+            closeModal('modal-form');
+            renderStats();
+            renderList();
+            renderNotifications();
+            renderSidebarNotifications();
+        }
+
+        function openEditForm(originalIndex) {
+            const item = inventory[originalIndex];
+            const modal = document.getElementById('modal-form');
+            
+            document.getElementById('form-title').innerText = "Edit Item";
+            document.getElementById('edit-index').value = originalIndex;
+            document.getElementById('btn-delete').style.display = 'block';
+
+            document.getElementById('inp-name').value = item.name;
+            document.getElementById('inp-category').value = item.category;
+            document.getElementById('inp-amount').value = item.amount;
+            document.getElementById('inp-unit').value = item.unit;
+            document.getElementById('inp-date').value = item.date;
+
+            modal.style.display = 'flex';
+        }
+
+        function deleteItem() {
+            const index = document.getElementById('edit-index').value;
+            if(index !== "-1") {
+                if(confirm("Are you sure you want to delete this item?")) {
+                    inventory.splice(index, 1);
+                    closeModal('modal-form');
+                    renderStats();
+                    renderList();
+                    renderNotifications();
+                    renderSidebarNotifications();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
